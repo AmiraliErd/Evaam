@@ -105,27 +105,27 @@ WSGI_APPLICATION = 'EvaamBack.wsgi.application'
 
 import config
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.postgresql',
-#         'NAME': env('POSTGRES_DB'), 
-#         'HOST': env('POSTGRES_HOST'), 
-#         'PORT': env('POSTGRES_PORT'), 
-#         'USER': env('POSTGRES_USER'),
-#         'PASSWORD': env('POSTGRES_PASSWORD'),
-#     }
-# }
-
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql', 
-        'NAME': config.NAME,
-        'USER': config.USER,
-        'PASSWORD': config.PASSWORD,
-        'HOST': config.HOST,  
-        'PORT': '3306',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': env('POSTGRES_DB'), 
+        'HOST': env('POSTGRES_HOST'), 
+        'PORT': env('POSTGRES_PORT'), 
+        'USER': env('POSTGRES_USER'),
+        'PASSWORD': env('POSTGRES_PASSWORD'),
     }
 }
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql', 
+#         'NAME': config.NAME,
+#         'USER': config.USER,
+#         'PASSWORD': config.PASSWORD,
+#         'HOST': config.HOST,  
+#         'PORT': '3306',
+#     }
+# }
 
 
 

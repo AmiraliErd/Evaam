@@ -230,15 +230,15 @@ class ConfirmInformationView(APIView):
         second_phone_number=request.data["second_phone_number"]
         
         
-        if JibitToken.objects.filter(created_at__gte=timezone.now()-datetime.timedelta(days=1)).exists():
-            jibit_token=JibitToken.objects.get(created_at__gte=timezone.now()-datetime.timedelta(days=1))
-            access_token=jibit_token.access_token
-        else:
-            response = requests.post('https://napi.jibit.ir/ide/v1/tokens/generate', json={"apiKey":"cvYDi4nzvP","secretKey":"5Ioyhh9MDbjA19_JQi16CJWI9"})
-            JibitToken.objects.create(access_token=response.json()["accessToken"],refresh_token=response.json()["refreshToken"])
-            access_token=response.json()["accessToken"]
+        # if JibitToken.objects.filter(created_at__gte=timezone.now()-datetime.timedelta(days=1)).exists():
+        #     jibit_token=JibitToken.objects.get(created_at__gte=timezone.now()-datetime.timedelta(days=1))
+        #     access_token=jibit_token.access_token
+        # else:
+        #     response = requests.post('https://napi.jibit.ir/ide/v1/tokens/generate', json={"apiKey":"cvYDi4nzvP","secretKey":"5Ioyhh9MDbjA19_JQi16CJWI9"})
+        #     JibitToken.objects.create(access_token=response.json()["accessToken"],refresh_token=response.json()["refreshToken"])
+        #     access_token=response.json()["accessToken"]
         
-        header={"Authorization":f"Bearer {access_token}"}
+        # header={"Authorization":f"Bearer {access_token}"}
         if request.data.get("first_name") is None:
             return Response({"error":"send first_name"},status=status.HTTP_400_BAD_REQUEST)
         if request.data.get("last_name") is None:
@@ -255,38 +255,38 @@ class ConfirmInformationView(APIView):
         birthday_date=request.data.get("birthday_date").replace("/","")
 
         
-        second_phone_path=f"https://napi.jibit.ir/ide/v1/services/matching?nationalCode={national_code}&mobileNumber={second_phone_number}"
-        response_of_check_second_phone=requests.get(second_phone_path,headers=header)
-        if 200<=response_of_check_second_phone.status_code<=299:
-            if response_of_check_second_phone.json()["matched"]:
-                return Response({"error":"your national_code and your second phone number is matched"},status=status.HTTP_400_BAD_REQUEST)
+        # second_phone_path=f"https://napi.jibit.ir/ide/v1/services/matching?nationalCode={national_code}&mobileNumber={second_phone_number}"
+        # response_of_check_second_phone=requests.get(second_phone_path,headers=header)
+        # if 200<=response_of_check_second_phone.status_code<=299:
+        #     if response_of_check_second_phone.json()["matched"]:
+        #         return Response({"error":"your national_code and your second phone number is matched"},status=status.HTTP_400_BAD_REQUEST)
 
-        path=f"https://napi.jibit.ir/ide/v1/services/matching?nationalCode={national_code}&mobileNumber={phone_number}"
-        response_of_check_national_code_mobile=requests.get(path,headers=header)
-        if 200<=response_of_check_national_code_mobile.status_code<=299:
-            if response_of_check_national_code_mobile.json()["matched"]:
-                path2=f"https://napi.jibit.ir/ide/v1/services/identity/similarity?nationalCode={national_code}&birthDate={birthday_date}&firstName={first_name}&lastName={last_name}"
-                response_of_check_information=requests.get(path2,headers=header)
-                if 200<=response_of_check_information.status_code<=299:
-                    if response_of_check_information.json()["lastNameSimilarityPercentage"]==100 and response_of_check_information.json()["firstNameSimilarityPercentage"]==100:  
-                        user=request.user
-                        user.first_name=first_name
-                        user.last_name=last_name
-                        user.national_code=national_code
-                        user.birthday_date=self.convert_shamsi_to_miladi(request.data.get("birthday_date"))
-                        user.confirmed_data=True
-                        user.second_phone_number=second_phone_number
-                        user.shamsi_birthday_date=base_birthday_date
-                        user.save()
-                        return Response({"message":"your validation is done","data":ConfirmationSerializer(instance=request.user).data},status=status.HTTP_200_OK)
-                    else:
-                        return Response({"error":"your information is not matched"},status=status.HTTP_400_BAD_REQUEST)
-                else:
-                    return Response(response_of_check_information.json(),status=status.HTTP_400_BAD_REQUEST)
-            else:
-                return Response({"error":"your national_code and your phonr number is not matched"},status=status.HTTP_400_BAD_REQUEST)
-        else:
-            return Response(response_of_check_national_code_mobile.json(),status=status.HTTP_400_BAD_REQUEST)
+        # path=f"https://napi.jibit.ir/ide/v1/services/matching?nationalCode={national_code}&mobileNumber={phone_number}"
+        # response_of_check_national_code_mobile=requests.get(path,headers=header)
+        # if 200<=response_of_check_national_code_mobile.status_code<=299:
+        #     if response_of_check_national_code_mobile.json()["matched"]:
+        #         path2=f"https://napi.jibit.ir/ide/v1/services/identity/similarity?nationalCode={national_code}&birthDate={birthday_date}&firstName={first_name}&lastName={last_name}"
+        #         response_of_check_information=requests.get(path2,headers=header)
+        #         if 200<=response_of_check_information.status_code<=299:
+        #             if response_of_check_information.json()["lastNameSimilarityPercentage"]==100 and response_of_check_information.json()["firstNameSimilarityPercentage"]==100:  
+        user=request.user
+        user.first_name=first_name
+        user.last_name=last_name
+        user.national_code=national_code
+        user.birthday_date=self.convert_shamsi_to_miladi(request.data.get("birthday_date"))
+        user.confirmed_data=True
+        user.second_phone_number=second_phone_number
+        user.shamsi_birthday_date=base_birthday_date
+        user.save()
+        return Response({"message":"your validation is done","data":ConfirmationSerializer(instance=request.user).data},status=status.HTTP_200_OK)
+        #             else:
+        #                 return Response({"error":"your information is not matched"},status=status.HTTP_400_BAD_REQUEST)
+        #         else:
+        #             return Response(response_of_check_information.json(),status=status.HTTP_400_BAD_REQUEST)
+        #     else:
+        #         return Response({"error":"your national_code and your phonr number is not matched"},status=status.HTTP_400_BAD_REQUEST)
+        # else:
+        #     return Response(response_of_check_national_code_mobile.json(),status=status.HTTP_400_BAD_REQUEST)
         
 
 class ShowAddressView(APIView):
